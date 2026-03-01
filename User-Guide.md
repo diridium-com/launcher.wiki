@@ -57,11 +57,15 @@ Click the **Import** button to import connections from a JSON file (e.g., export
 
 ### Help
 
-Click the **?** icon next to the title to open the Launcher wiki in your default browser. Launcher asks for confirmation before opening an external browser.
+Click the **?** icon in the toolbar to open the Launcher wiki in your default browser. Launcher asks for confirmation before opening an external browser.
 
 ### About
 
-Click the **info** icon next to the title to see version information and credits (Kiran Ayyagari, original author; Diridium Technologies Inc., modifications).
+Click the **info** icon in the toolbar to see version information and credits (Kiran Ayyagari, original author; Diridium Technologies Inc., modifications).
+
+### Theme
+
+Click the sun/moon icon in the toolbar to toggle between dark and light themes. Dark mode is the default. Your preference persists across sessions.
 
 ### Zoom
 
