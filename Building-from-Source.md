@@ -23,6 +23,17 @@ The built application will be at:
 - **Windows**: `src-tauri/target/release/bundle/msi/`
 - **Linux**: `src-tauri/target/release/bundle/deb/`
 
+### macOS Universal Binary
+
+To build a universal binary that runs natively on both Apple Silicon and Intel Macs:
+
+```bash
+rustup target add x86_64-apple-darwin
+npm run tauri build -- --target universal-apple-darwin
+```
+
+Output: `src-tauri/target/universal-apple-darwin/release/bundle/`
+
 ## Development Mode
 
 ```bash
@@ -54,7 +65,17 @@ $env:OPENSSL_NO_VENDOR=1
 
 ## CI/CD
 
-The GitHub Actions workflow at `.github/workflows/build-ballista.yml` builds for macOS, Windows, and Linux on every push. Draft releases are created on pushes to master.
+The GitHub Actions workflow at `.github/workflows/build-launcher.yml` builds on every push and pull request. Draft releases are created on pushes to master.
+
+### Build Matrix
+
+| Runner | Architecture | Artifacts |
+|--------|-------------|-----------|
+| `macos-latest` | Universal (ARM64 + x86_64) | `.app`, `.dmg` |
+| `ubuntu-latest` | x86_64 | `.deb`, `.rpm`, `.AppImage` |
+| `ubuntu-24.04-arm` | ARM64 | `.deb`, `.rpm`, `.AppImage` |
+| `windows-latest` | x86_64 | `.exe`, `.msi` |
+| `windows-11-arm` | ARM64 | `.exe`, `.msi` |
 
 ## DMG Bundling (macOS)
 
@@ -65,3 +86,15 @@ brew install create-dmg
 ```
 
 Without it, the `.app` still builds successfully — only the DMG step fails.
+
+### Stale DMG Mounts
+
+If the DMG bundling step fails repeatedly, stale mounted disk images from previous builds may be blocking it. Eject them:
+
+```bash
+hdiutil info | grep -B1 "Launcher" | grep "^/dev/" | sort -u | while read dev; do hdiutil detach "$dev" -force; done
+```
+
+## Icon Requirements
+
+The app icon (`src-tauri/icons/icon.png`) must be **square** (equal width and height). The Linux AppImage bundler will fail if the icon is not square.

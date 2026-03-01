@@ -3,9 +3,11 @@
 ## Installation
 
 1. Go to [Releases](https://github.com/pacmano1/launcher/releases) and download the installer for your platform:
-   - **macOS**: `.dmg` file (Apple Silicon / Intel)
-   - **Windows**: `.msi` installer
-   - **Linux**: `.deb` or `.AppImage`
+   - **macOS**: `.dmg` file (universal binary — Apple Silicon and Intel)
+   - **Windows x86_64**: `.msi` or `.exe` installer
+   - **Windows ARM64**: `.msi` or `.exe` installer
+   - **Linux x86_64**: `.deb`, `.rpm`, or `.AppImage`
+   - **Linux ARM64**: `.deb`, `.rpm`, or `.AppImage`
 
 2. Install normally for your OS.
 
@@ -23,7 +25,7 @@ If macOS blocks the app because it is unsigned, either:
 ## First Launch
 
 1. Open Launcher.
-2. Click the **+** button in the top right to create a new connection.
+2. Click the **Add** button in the top right to create a new connection.
 3. Fill in:
    - **Name**: A label for this server (e.g., "Production")
    - **Address**: The server URL (e.g., `https://myserver:8443`)
@@ -33,8 +35,9 @@ If macOS blocks the app because it is unsigned, either:
 
 ## Importing Existing Connections
 
-If you are migrating from MirthConnect Admin Launcher (MCAL):
+If you are migrating from MirthConnect Admin Launcher (MCAL) or another Launcher instance:
 
-1. Locate your MCAL connections file at `<MCAL-root>/data/connections.json`
-2. Use the import feature to bring them into Launcher
-3. Launcher will auto-detect your Java Home on import
+1. Click the **Import** button in the top toolbar
+2. Select the JSON connections file (e.g., `<MCAL-root>/data/connections.json`)
+3. If any connections already exist with the same IDs, Launcher will warn you and list the duplicates — you can choose to overwrite or cancel
+4. After a successful import, the page reloads to show the new connections

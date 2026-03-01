@@ -18,8 +18,7 @@ launcher/
 │   │   └── useZoom.ts            # Keyboard zoom (Cmd/Ctrl +/-/0)
 │   ├── pages/                    # File-based routing
 │   │   ├── index.vue             # Main server list
-│   │   ├── connections/[id].vue  # Connection editor
-│   │   └── settings.vue          # Settings (placeholder)
+│   │   └── connections/[id].vue  # Connection editor
 │   └── types.d.ts                # TypeScript interfaces
 ├── src-tauri/                    # Backend (Rust)
 │   ├── src/
@@ -46,7 +45,7 @@ Commands are the IPC bridge between frontend and backend. They use `rename_all =
 | `launch` | `Result<String, String>` | Downloads JARs, verifies signatures, launches Java process |
 | `save` | `Result<String, String>` | Saves a connection entry |
 | `delete` | `Result<String, String>` | Deletes a connection |
-| `import` | `Result<String, String>` | Imports connections from a JSON file |
+| `import` | `Result<String, String>` | Imports connections from a JSON file (with duplicate detection) |
 | `load_connections` | `String` | Returns all connections as JSON array |
 | `load_single_connection` | `Result<Value, String>` | Returns one connection by ID |
 | `get_default_connectionentry` | `Result<Value, String>` | Returns a default connection template |
@@ -62,8 +61,9 @@ Commands are the IPC bridge between frontend and backend. They use `rename_all =
 4. Downloads JARs (with progress updates via Channel)
 5. Optionally verifies JAR signatures (CMS/PKCS#7)
 6. If untrusted cert found, returns cert info to frontend for user approval
-7. Launches Java process with classpath and connection arguments
-8. Optionally pipes stdout to a Java console process
+7. Sanitizes JVM arguments (blocks dangerous flags like `-javaagent:`)
+8. Launches Java process with classpath; credentials passed via environment variables
+9. Optionally pipes stdout to a Java console process
 
 ### Data Storage
 
@@ -77,6 +77,23 @@ Commands are the IPC bridge between frontend and backend. They use `rename_all =
 - TLS certificate validation is intentionally disabled (`danger_accept_invalid_certs`) because integration engine servers commonly use self-signed certificates
 - **JAR signature verification** is the actual trust boundary — JARs are verified against CMS/PKCS#7 signatures before execution
 - Users explicitly approve untrusted certificates through the trust dialog
+- JNLP version attributes are sanitized to prevent path traversal
+- JVM arguments from JNLP are filtered to block code execution flags (`-javaagent:`, `-agentpath:`, etc.)
+- Credentials are passed to Java processes via environment variables (not command-line arguments)
+
+### Tauri Permissions
+
+Capabilities are declared in `src-tauri/capabilities/default.json`:
+
+| Permission | Purpose |
+|------------|---------|
+| `core:default` | Core IPC and event system |
+| `dialog:default` | Native file picker and confirm dialogs |
+| `notification:default` | Desktop notifications |
+| `fs:default` | File system access |
+| `http:default` | HTTP requests (all URLs, for server connectivity checks) |
+| `shell:allow-open` | Open URLs in default browser (restricted to wiki URL only) |
+| `core:webview:allow-set-webview-zoom` | Keyboard zoom support |
 
 ## Frontend (Nuxt 4 / Vue 3)
 
@@ -101,8 +118,10 @@ Icons use [Phosphor Icons](https://phosphoricons.com/) via the `ph:` prefix with
 - **Channel API**: `launch` uses `tauri::ipc::Channel` for streaming progress updates from Rust to the frontend
 - **Imperative modals**: `useConfirmRejectModal` mounts Vue components programmatically for the cert trust dialog, returning a Promise
 - **Module-level state**: `useZoom` uses a module-scoped `ref` for app-wide singleton zoom state
+- **CSS tooltips**: Custom `[data-tooltip]` attribute with `::after` pseudo-element (native `title` tooltips are unreliable in Tauri's WKWebView). Use `data-tooltip-below` for elements near the top of the window.
+- **localStorage persistence**: Sort mode, collapsed groups, and zoom level all persist to localStorage
 
 ## Error Handling Conventions
 
 - **Rust**: Prefer `?` operator and `.map_err()` over `.unwrap()`. Return errors to frontend via `Result<T, String>`. Use `.expect("descriptive message")` only for mutex locks (poisoning is unrecoverable).
-- **Frontend**: Wrap `invoke` calls in try/catch and display errors inline.
+- **Frontend**: Wrap `invoke` calls in try/catch and display errors inline via the error bar at the bottom of the main screen.

@@ -11,7 +11,8 @@ Each row displays:
 - **Server name** and address
 - **Status indicator**: green (available), red (unavailable), yellow pulsing (checking)
 - **Last connected** time (relative, e.g., "5m ago")
-- **Play button** to launch the administrator
+- **Username** (if configured)
+- **Play button** to launch the administrator (dimmed when server is unavailable)
 - **Edit button** (pencil) to edit the connection
 
 ### Interactions
@@ -20,22 +21,47 @@ Each row displays:
 |--------|--------|
 | Single click | Select the row |
 | Double click | Launch the administrator |
-| Play button | Launch the administrator |
+| Play button | Launch the administrator (only when server is available) |
 | Pencil button | Open connection editor |
 
 ### Sorting
 
-Click the sort icon in the header bar to sort connections by:
-- **Group** (default)
+Click the sort icon in the toolbar to sort connections by:
+- **Group** (default) — shows collapsible group headers
 - **Name**
 - **Last connected**
 - **Status**
 
 Sort preference persists across sessions.
 
+### Collapsible Groups
+
+When sorted by Group, each group header shows a chevron and connection count. Click the group header to collapse or expand that group. Collapsed/expanded state persists across sessions.
+
 ### Search
 
-Type in the search field to filter connections by name, address, or group.
+Type in the search field to filter connections by name or address.
+
+### Refresh
+
+Click the refresh button (circular arrow) next to the search field to re-check connectivity status for all servers. Launcher checks connectivity once on startup; use refresh to re-check without restarting.
+
+### Import
+
+Click the **Import** button to import connections from a JSON file (e.g., exported from another Launcher instance or migrated from MCAL).
+
+- A file picker opens filtered to `.json` files
+- If any imported connections have the same ID as existing ones, Launcher warns you and lists the duplicates
+- You can choose to overwrite the duplicates or cancel
+- After import, the page reloads to show the new connections
+
+### Help
+
+Click the **?** icon next to the title to open the Launcher wiki in your default browser. Launcher asks for confirmation before opening an external browser.
+
+### About
+
+Click the **info** icon next to the title to see version information and credits (Kiran Ayyagari, original author; Diridium Technologies Inc., modifications).
 
 ### Zoom
 
