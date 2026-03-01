@@ -41,3 +41,9 @@ If you are migrating from MirthConnect Admin Launcher (MCAL) or another Launcher
 2. Select the JSON connections file (e.g., `<MCAL-root>/data/connections.json`)
 3. If any connections already exist with the same IDs, Launcher will warn you and list the duplicates — you can choose to overwrite or cancel
 4. After a successful import, the page reloads to show the new connections
+
+## Tips
+
+- **Zoom**: Use **Cmd/Ctrl + `=`** / **`-`** / **`0`** to zoom in, out, or reset the interface. Your zoom level is remembered across sessions.
+- **Help**: Click the **?** icon next to the title to open the wiki in your browser.
+- **About**: Click the **info** icon to see version and credits.
