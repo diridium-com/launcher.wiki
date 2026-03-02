@@ -127,6 +127,33 @@ Launcher stores its data in `~/.launcher/`:
 | `launcher-data.json` | All connection configurations |
 | `launcher-trusted-certs.json` | Trusted certificate store |
 | `cache/` | Downloaded JAR cache |
+| `launch-timing.log` | Diagnostics: JNLP fetch and cache check timings from last launch |
+
+### JAR Caching
+
+Launcher caches downloaded JAR files to avoid re-downloading them on every launch. The cache is organized per connection and server version:
+
+```
+~/.launcher/cache/
+  └── {connection-name}_{id-prefix}/
+      └── {server-version}/
+          ├── mirth-client.jar
+          ├── mirth-client.sha256
+          ├── extension-foo.jnlp
+          └── ...
+```
+
+**How it works:**
+
+1. On launch, Launcher fetches the main JNLP from the server (always a fresh request)
+2. For each JAR listed, Launcher checks the local `.sha256` sidecar file against the hash in the JNLP
+3. If the hash matches, the cached JAR is used — no download needed
+4. If the hash differs or the JAR is missing, it is downloaded and a new `.sha256` sidecar is written
+5. Extension JNLP manifests are also cached on disk to avoid repeated network requests
+
+**When a server is upgraded**, the JNLP version changes, creating a new version subdirectory. JARs are downloaded fresh into the new directory.
+
+**"Do not cache" option** deletes the entire cache directory for that connection on every launch, forcing a complete fresh download. Use this during development or to resolve issues with stale caches.
 
 ### Migration
 
