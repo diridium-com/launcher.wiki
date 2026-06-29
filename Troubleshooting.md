@@ -79,7 +79,7 @@ The `.app` builds successfully even without this — only the DMG packaging step
 
 ### OpenSSL Errors on Windows
 
-Launcher builds `native-tls` with vendored OpenSSL, which needs an OpenSSL build toolchain — Perl on all platforms, plus NASM on Windows. See [Building from Source](Building-from-Source#windows-specific-setup) for setup instructions.
+Launcher builds `native-tls` with vendored OpenSSL, which needs an OpenSSL build toolchain — Perl on all platforms, plus NASM on Windows. See [Building from Source](Building-from-Source#openssl-build-toolchain) for setup instructions.
 
 ### Cargo Build Fails
 
