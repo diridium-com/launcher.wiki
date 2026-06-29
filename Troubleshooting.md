@@ -13,39 +13,46 @@ xattr -cr /Applications/Launcher.app
 
 ## Java Not Found
 
-If Launcher cannot find Java:
+The administrator is a JavaFX application, so Launcher must start it with a **JavaFX-enabled JDK**. A plain OpenJDK will start and then fail with "JavaFX runtime components are missing".
 
-1. Ensure JRE/JDK 8 or higher is installed
-2. Set `JAVA_HOME` environment variable, or
-3. Set the Java Home path manually in each connection's settings
+Launcher does not auto-detect or guess a JDK. It resolves Java in this order:
 
-On macOS, Launcher auto-detects Java via `/usr/libexec/java_home`. On other platforms, it relies on the `JAVA_HOME` environment variable.
+1. The connection's **Java Home** field, if set (`<Java Home>/bin/java`)
+2. Otherwise `java` on the system `PATH`
+
+Before any download, Launcher runs a fast `java -version` check. If that fails, the launch is aborted with:
+
+> Java (with JavaFX) not found ... Set Java Home to a JavaFX-enabled JDK, or put one on PATH.
+
+To fix it, install a JavaFX-enabled JDK and either set the connection's **Java Home** to it or put its `bin` directory on `PATH`.
+
+Note: the `java -version` check only confirms a Java runtime is launchable, not that it includes JavaFX. If that check passes but the administrator window never appears and the console shows "JavaFX runtime components are missing", the resolved Java lacks JavaFX — switch **Java Home** to a JavaFX-enabled JDK.
 
 ## Launch Hangs or Fails Silently
 
 - Check the connection address is correct (must include protocol and port, e.g., `https://myserver:8443`)
 - Verify the server is reachable (check the status indicator on the main screen)
-- Try disabling "Verify JAR files" in the connection options to rule out signature verification issues
-- Enable "Show Java Console" to see the administrator's stdout output
+- Make sure the connection's Java points to a JavaFX-enabled JDK (see [Java Not Found](#java-not-found))
+- Enable **Show console** in the connection options to see the administrator's stdout and stderr in a native console window
 
 ## Certificate Trust Issues
 
-If you see repeated certificate trust prompts:
+Launcher pins each connection's TLS certificate on first use (trust-on-first-use). The trusted fingerprint is stored per connection as `pinnedCertSha256` inside `~/.launcher/launcher-data.json` — there is no separate trust-store file.
 
-- Trusted certificates are stored in `~/.launcher/launcher-trusted-certs.json`
-- If the server's certificate has changed (renewed, re-issued), you will be prompted again
-- Clicking "Trust" saves the certificate permanently
+**First connection** — Launcher captures the server's leaf certificate and shows its SHA-256 fingerprint in a "Trust this server's certificate?" prompt. Verify the fingerprint with the server operator out-of-band before trusting; clicking **Trust certificate** saves it as the pin.
+
+**Certificate changed** — On a later launch, if the server presents a different certificate you'll see a "This server's certificate changed" warning showing both the new fingerprint and the one you previously trusted. This is expected after a legitimate certificate renewal or re-issue. If you did not expect it, stop — a changed certificate can indicate an interception attempt. Only click **Trust new certificate** after confirming the change with the operator; doing so replaces the stored pin.
 
 ## Server Shows as Unavailable (Red Dot)
 
-The status check makes a quick HTTP request to `/api/system/info`. Common causes for unavailable status:
+The status check makes a quick HTTP `GET` to `/api/system/info` with a 2 second connect timeout. Common causes for unavailable status:
 
 - Server is down or unreachable
 - Firewall blocking the connection
 - Incorrect address (wrong port, missing `https://`)
-- Connection timeout (2 second limit)
+- Connection timed out (2 second limit)
 
-The status check uses the same TLS settings as launch (accepts self-signed certs).
+The status probe accepts self-signed certificates and ignores hostname mismatches, so it is purely a reachability check. It does **not** verify the certificate pin — a green dot means the server answered, not that its certificate matches what you trusted. The pin is checked separately at launch time.
 
 ## Data Migration
 
@@ -57,7 +64,7 @@ Launcher automatically migrates data from previous versions on first run:
 | 0.2.0 - 1.x (Ballista) | `~/.ballista/ballista-data.json` |
 | 2.x+ (Launcher) | `~/.launcher/launcher-data.json` |
 
-Migration is automatic and non-destructive (copies, does not overwrite existing files).
+Migration is automatic and non-destructive (moves the legacy file only when no current file exists).
 
 ## Build Issues
 
@@ -72,7 +79,7 @@ The `.app` builds successfully even without this — only the DMG packaging step
 
 ### OpenSSL Errors on Windows
 
-See [Building from Source](Building-from-Source#windows-specific-setup) for OpenSSL setup instructions.
+Launcher builds `native-tls` with vendored OpenSSL, which needs an OpenSSL build toolchain — Perl on all platforms, plus NASM on Windows. See [Building from Source](Building-from-Source#windows-specific-setup) for setup instructions.
 
 ### Cargo Build Fails
 
@@ -92,4 +99,4 @@ To start fresh, remove the data directory:
 rm -rf ~/.launcher
 ```
 
-This removes all connections, trusted certificates, and cached JARs. Launcher will recreate the directory on next launch.
+This removes all connections (including their trusted certificate pins), cached JARs, and logs. Launcher will recreate the directory on next launch.

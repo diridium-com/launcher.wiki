@@ -84,7 +84,8 @@ Zoom level persists across sessions (range: 50% to 200%).
 |-------|-------------|
 | **Name** | Display name for the connection |
 | **Address** | Server URL, e.g., `https://hostname:8443` |
-| **Java Home** | Path to JRE/JDK installation (auto-detected on macOS) |
+| **Engine Type** | Integration engine vendor/type (used to key the shared JAR cache). Pick an existing value or type a new one. |
+| **Java Home** | Path to a JavaFX-enabled JDK. Pre-filled from the `JAVA_HOME` environment variable if set; otherwise leave blank to use `java` on `PATH`. |
 | **JVM Arguments** | Additional JVM options passed to the administrator process |
 | **Username** | Login username (optional) |
 | **Password** | Login password (optional) |
@@ -92,13 +93,24 @@ Zoom level persists across sessions (range: 50% to 200%).
 | **Heap Size** | JVM heap size, e.g., `512m` or `1g` |
 | **Notes** | Free-text notes |
 
+> **JavaFX is required.** The administrator is a JavaFX application, so the Java used to launch it must be a **JavaFX-enabled JDK**. A plain OpenJDK starts and then fails with "JavaFX runtime components are missing". Launcher does not search for or guess a JDK: it uses the connection's **Java Home** if set, otherwise `java` on `PATH`. Before any download, it runs a quick `java -version` check and, if Java can't run, stops with a clear **"Java (with JavaFX) not found"** error.
+
 ### Options
 
 | Option | Description |
 |--------|-------------|
-| **Show Java Console** | Opens a console window showing the administrator's stdout |
-| **Do not cache** | Re-downloads JARs on every launch instead of caching |
-| **Verify JAR files** | Verifies JAR signatures before launching (recommended) |
+| **Show console** | Opens a native console window that streams the administrator's stdout and stderr (see below) |
+| **Do not cache** | Re-downloads JARs on every launch instead of using the shared cache |
+
+### Console
+
+Enable **Show console** on a connection to stream the administrator's output into a native console window. The window:
+
+- Opens only after the administrator process spawns successfully, so a failed launch never leaves an empty console open.
+- Streams both **stdout** and **stderr** live (stderr lines are shown in red), with auto-scroll that sticks to the bottom while you are near it.
+- Has its own light/dark toggle, independent of the main window theme, plus **Clear**, **Copy**, and **Save** controls.
+- Closes automatically when the administrator exits cleanly (exit code 0). On a non-zero exit it stays open and shows the exit status so errors remain readable.
+- Reuses the open window when you relaunch the same connection, inserting a "relaunched" separator.
 
 ### Actions
 
@@ -108,15 +120,24 @@ Zoom level persists across sessions (range: 50% to 200%).
 
 ## Certificate Trust
 
-When connecting to a server with an untrusted (self-signed) certificate, Launcher will prompt you to review and trust the certificate. Trusted certificates are stored locally in `~/.launcher/launcher-trusted-certs.json`.
+Integration engine servers almost always present self-signed certificates, so Launcher does not validate a certificate chain. Instead it pins each connection to a specific server certificate using **trust-on-first-use** (TOFU).
 
-The trust dialog shows:
+**First connection.** The first time you launch a connection, Launcher captures the server's leaf certificate and shows a **Trust this server's certificate?** dialog with:
+
 - Subject
-- Issuer
-- Expiration date
-- SHA-256 fingerprint
+- Issued by
+- Expires
+- SHA-256 fingerprint (shown colon-separated, like `openssl x509 -fingerprint -sha256`)
 
-You can **Trust** (saves the cert and continues) or **Reject** (cancels the launch).
+Verify the fingerprint with the server operator out of band before trusting. Click **Trust certificate** to pin it to this connection, or **Cancel** to abort the launch.
+
+**Later connections.** On every subsequent launch the server must present the same certificate. If it matches, the launch proceeds without prompting. If the certificate has changed, Launcher shows a red **This server's certificate changed** warning with both the previously trusted fingerprint and the new one. The safe choice (**Cancel**) is the keyboard default; choose **Trust new certificate** only if you expected the change (for example, the server's certificate was renewed).
+
+The pin is stored per connection as `pinnedCertSha256` in `~/.launcher/launcher-data.json`. There is no separate shared certificate trust store.
+
+**Forgetting a pin.** Open the connection editor and, under **Security**, click **Forget** to clear the pinned fingerprint. The next launch prompts you to trust a certificate again.
+
+> Launcher still verifies the TLS handshake signature, so the server must prove it holds the certificate's private key — a copied fingerprint alone cannot impersonate it. Hostname/SAN is intentionally **not** checked, because self-signed engine certs rarely carry a SAN matching the configured address; the pin is the trust boundary.
 
 ## Data Storage
 
@@ -124,21 +145,23 @@ Launcher stores its data in `~/.launcher/`:
 
 | File | Purpose |
 |------|---------|
-| `launcher-data.json` | All connection configurations |
-| `launcher-trusted-certs.json` | Trusted certificate store |
+| `launcher-data.json` | All connection configurations, including each connection's pinned certificate fingerprint |
 | `cache/` | Downloaded JAR cache |
+| `logs/` | Administrator process logs (one per connection) |
 
 ### JAR Caching
 
-Launcher caches downloaded JAR files to avoid re-downloading them on every launch. The cache is organized per connection and server version:
+Launcher caches downloaded JAR files to avoid re-downloading them on every launch. The cache is keyed by engine type and server (JNLP) version, so connections to servers of the same type and version share one cache:
 
 ```
 ~/.launcher/cache/
-  └── {connection-name}_{id-prefix}/
-      └── {server-version}/
-          ├── mirth-client.jar
-          ├── mirth-client-core.jar
-          └── ...
+  └── {engine-type}/
+      └── {jnlp-version}/
+          ├── core/
+          │   ├── mirth-client.jar
+          │   ├── mirth-client-core.jar
+          │   └── ...
+          └── extensions/
 ```
 
 **How it works:**
@@ -150,7 +173,7 @@ Launcher caches downloaded JAR files to avoid re-downloading them on every launc
 
 **When a server is upgraded**, the JNLP version changes, creating a new version subdirectory. JARs are downloaded fresh into the new directory.
 
-**"Do not cache" option** deletes the entire cache directory for that connection on every launch, forcing a complete fresh download. Use this during development or to resolve issues with stale caches.
+**"Do not cache" option** uses an isolated per-connection directory (`cache/_isolated/{connection-id}/`) that is deleted and re-downloaded in full on every launch, bypassing the shared cache. Use this during development or to resolve issues with stale caches.
 
 ### Migration
 

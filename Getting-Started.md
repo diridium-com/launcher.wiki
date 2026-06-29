@@ -19,8 +19,9 @@ If macOS blocks the app because it is unsigned, either:
 
 ## Prerequisites
 
-- **Java Runtime (JRE 8+)** must be installed on your machine. Launcher uses it to run the administrator client.
-- Launcher will attempt to auto-detect your `JAVA_HOME`. If it cannot, you can set it manually per connection.
+- **A JavaFX-enabled JDK** must be installed on your machine. The administrator client is a JavaFX application, so a plain OpenJDK will start and then fail with `JavaFX runtime components are missing`.
+- Launcher does **not** guess or auto-detect a JDK. It uses the connection's **Java Home** if set, otherwise `java` on your `PATH` (for a new connection, `JAVA_HOME` is used as the default Java Home if it is set). Set **Java Home** per connection in the editor to point at a JavaFX-enabled JDK.
+- Before any download, Launcher runs a quick `java -version` check and stops with a clear **Java (with JavaFX) not found** error if it can't run.
 
 ## First Launch
 
@@ -32,6 +33,15 @@ If macOS blocks the app because it is unsigned, either:
    - **Username / Password**: Your admin credentials (optional, can be entered at login)
 4. Click **Create**.
 5. Double-click the server row (or click the play button) to launch the administrator.
+
+### Trusting the server certificate
+
+Integration engine servers almost always use self-signed certificates, so Launcher establishes trust per connection on first use (trust-on-first-use):
+
+- The first time you connect, Launcher captures the server's leaf certificate and shows you its **SHA-256 fingerprint**. Verify that fingerprint with the operator out-of-band, then choose **Trust certificate** to continue. The pin is saved with the connection.
+- On later connects, the server must present the same certificate. If the fingerprint changes, Launcher stops and shows a warning comparing the previously trusted and new fingerprints — do not continue unless the change was expected.
+
+You can review or clear the trusted fingerprint anytime in the connection editor's **Security** section.
 
 ## Importing Existing Connections
 

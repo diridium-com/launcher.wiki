@@ -8,6 +8,7 @@ At minimum you need:
 - **Node.js** 22+
 - **Rust** (latest stable)
 - Platform-specific build tools (Xcode CLI on macOS, Visual Studio Build Tools on Windows, etc.)
+- **Perl** — the build vendors OpenSSL from source (via `native-tls-vendored`), and OpenSSL's configure step requires Perl. On **Windows** you also need **NASM** on `PATH`.
 
 ## Quick Build
 
@@ -52,16 +53,14 @@ cargo check --manifest-path src-tauri/Cargo.toml
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
-## Windows-Specific Setup
+## OpenSSL Build Toolchain
 
-OpenSSL is required. Install it and set these environment variables in PowerShell:
+The connectivity status probe uses `reqwest` with the `native-tls-vendored` feature, which compiles OpenSSL from source as part of the build. This adds two build-time requirements beyond the standard Tauri toolchain:
 
-```powershell
-$env:OPENSSL_DIR='C:\Program Files\OpenSSL-Win64\'
-$env:OPENSSL_INCLUDE_DIR='C:\Program Files\OpenSSL-Win64\include'
-$env:OPENSSL_LIB_DIR='C:\Program Files\OpenSSL-Win64\lib'
-$env:OPENSSL_NO_VENDOR=1
-```
+- **Perl** on every platform (used by OpenSSL's configure step).
+- **NASM** on Windows, in addition to Perl.
+
+Because OpenSSL is vendored, you do **not** need a separately installed OpenSSL or any `OPENSSL_*` environment variables. On Windows, install [Strawberry Perl](https://strawberryperl.com/) and [NASM](https://www.nasm.us/), make sure both are on `PATH`, then build normally with `npm run tauri build`.
 
 ## CI/CD
 
