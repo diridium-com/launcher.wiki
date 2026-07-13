@@ -26,13 +26,17 @@ If macOS blocks the app because it is unsigned, either:
 ## First Launch
 
 1. Open Launcher.
-2. Click the **Add** button in the top right to create a new connection.
-3. Fill in:
-   - **Name**: A label for this server (e.g., "Production")
-   - **Address**: The server URL (e.g., `https://myserver:8443`)
-   - **Username / Password**: Your admin credentials (optional, can be entered at login)
-4. Click **Create**.
-5. Double-click the server row (or click the play button) to launch the administrator.
+2. Click the **Add** button in the top right to open the connection editor.
+3. Fill in the connection. Only **Name** and **Address** are required to get going, but a couple of other fields matter on a first launch:
+   - **Name** — a label for this server (e.g. "Production")
+   - **Address** — the full server URL, including protocol and port (e.g. `https://myserver:8443`)
+   - **Java Home** — path to a JavaFX-enabled JDK. Pre-filled from `JAVA_HOME` if that variable is set. The administrator is a JavaFX app, so this must point at a JDK that includes JavaFX; leave it blank to use `java` on `PATH`.
+   - **Engine Type** — identifies the engine and keys the shared JAR cache. Leave the default unless this server runs a different engine than your other connections at the same version (see the cache-collision note in the [User Guide](User-Guide#jar-caching)).
+   - **Username / Password** — optional; you can enter these at the admin login instead.
+   - Group, Heap Size, JVM Arguments, and Notes are optional — see the [User Guide](User-Guide#connection-editor) for every field.
+4. Click **Create** to save the connection.
+5. Launch it: double-click the server row, or click the play button (enabled once the status dot goes green).
+6. On the first launch Launcher runs a quick Java check, prompts you to trust the server's certificate (below), then downloads the administrator's JAR files — you'll see download progress as it fetches them. Later launches reuse the cached JARs and start faster. Turn on **Show console** in the connection options if you want to watch the administrator's output while it starts.
 
 ### Trusting the server certificate
 
