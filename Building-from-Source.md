@@ -64,7 +64,9 @@ Because OpenSSL is vendored, you do **not** need a separately installed OpenSSL 
 
 ## CI/CD
 
-The GitHub Actions workflow at `.github/workflows/build-launcher.yml` builds on every push and pull request. Draft releases are created on pushes to master.
+The GitHub Actions workflow at `.github/workflows/build-launcher.yml` builds on every push and pull request. The run also executes `cargo audit` and `npm audit`, and an aggregating `ci-success` check gates merges.
+
+Draft releases are cut **only from a pushed version tag** (`v*`), not on every push to master. A guard step fails the release unless the pushed tag matches the manifest version (`package.json`), so a mis-tag can't produce a release. The release is always a **draft** — a human reviews the assets and publishes it. See `RELEASING.md` in the repo for the full release procedure.
 
 ### Build Matrix
 

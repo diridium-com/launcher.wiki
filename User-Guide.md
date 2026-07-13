@@ -149,6 +149,8 @@ Launcher stores its data in `~/.launcher/`:
 | `cache/` | Downloaded JAR cache |
 | `logs/` | Administrator process logs (one per connection) |
 
+On macOS and Linux, `launcher-data.json` is created owner-only (permissions `0600`) and the `~/.launcher` directory itself is `0700`, since the file can hold saved passwords. Windows relies on the user profile's default access control.
+
 ### JAR Caching
 
 Launcher caches downloaded JAR files to avoid re-downloading them on every launch. The cache is keyed by engine type and server (JNLP) version, so connections to servers of the same type and version share one cache:
@@ -172,6 +174,8 @@ Launcher caches downloaded JAR files to avoid re-downloading them on every launc
 4. If the hash differs or the JAR is missing, it is downloaded fresh
 
 **When a server is upgraded**, the JNLP version changes, creating a new version subdirectory. JARs are downloaded fresh into the new directory.
+
+**Cache-collision warning.** Because the cache is keyed by engine type and version, two connections that share the same engine type and version share one cache directory. A given engine release always ships the same jars, so if the server sends jars whose hashes don't match what's already cached for that type and version, the two connections are almost certainly pointing at different engines with the same engine-type label (for example, a Mirth connection left on the default "Open Integration Engine" engine type). Rather than silently overwrite the cache and mix one engine's jars into the other's classpath, Launcher stops and shows a warning naming the engine type and version and listing the jars that differ. You can **Cancel** and fix the engine type on one of the connections, or continue anyway to overwrite the cache for this launch.
 
 **"Do not cache" option** uses an isolated per-connection directory (`cache/_isolated/{connection-id}/`) that is deleted and re-downloaded in full on every launch, bypassing the shared cache. Use this during development or to resolve issues with stale caches.
 

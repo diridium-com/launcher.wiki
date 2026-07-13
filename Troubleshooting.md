@@ -54,6 +54,22 @@ The status check makes a quick HTTP `GET` to `/api/system/info` with a 2 second 
 
 The status probe accepts self-signed certificates and ignores hostname mismatches, so it is purely a reachability check. It does **not** verify the certificate pin — a green dot means the server answered, not that its certificate matches what you trusted. The pin is checked separately at launch time.
 
+## "The version matches but the files changed" (Cache Collision)
+
+If a launch stops with a warning that the cached jars for an engine type and version don't match what the server sent, two of your connections are almost certainly sharing one cache directory while pointing at different engines.
+
+The JAR cache is keyed by **engine type + version**, and a given engine release always ships identical jars. The usual cause is a connection left on the default **Open Integration Engine** engine type that actually points at a different engine (for example, Mirth) at the same version number, so both connections resolve to the same `cache/{engine-type}/{version}/` directory.
+
+To fix it, open the connection editor and set the **Engine Type** field to a distinct value for each engine, so they no longer collide. You can also click continue to overwrite the cache for the current launch, but the two connections will keep fighting over the shared directory until their engine types differ.
+
+## Mirth 4.7.x: `IllegalAccessError` on `NativeDate`
+
+On Launcher versions before 2.2.0, launching a Mirth 4.7.x administrator could fail at login with:
+
+> java.lang.IllegalAccessError: ... org.mozilla.javascript.NativeDate
+
+Mirth 4.7.x ships patched Rhino overlay jars (`*-mc-modifications.jar`) that must load ahead of the stock Rhino jar on the classpath. Older Launcher builds sorted the jars alphabetically, which loaded the stock jar first and triggered the access error. **This is fixed in 2.2.0**, which preserves the JNLP-declared jar order. If you still hit it, update to 2.2.0 or later. Clearing the affected cache (`rm -rf ~/.launcher/cache`) forces a clean re-download in the correct order on the next launch.
+
 ## Data Migration
 
 Launcher automatically migrates data from previous versions on first run:
