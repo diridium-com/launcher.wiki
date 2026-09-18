@@ -87,13 +87,35 @@ Zoom level persists across sessions (range: 50% to 200%).
 | **Engine Type** | Integration engine vendor/type (used to key the shared JAR cache). Pick an existing value or type a new one. |
 | **Java Home** | Path to a JavaFX-enabled JDK. Pre-filled from the `JAVA_HOME` environment variable if set; otherwise leave blank to use `java` on `PATH`. |
 | **JVM Arguments** | Additional JVM options passed to the administrator process |
+| **Heap Size** | JVM heap size, e.g., `512m` or `1g` |
+| **Icon** | A per-connection icon (see below) |
 | **Username** | Login username (optional) |
 | **Password** | Login password (optional) |
 | **Group** | Organizational group (can create new groups inline) |
-| **Heap Size** | JVM heap size, e.g., `512m` or `1g` |
-| **Notes** | Free-text notes |
+| **Notes** | Free-text notes, on their own tab |
 
 > **JavaFX is required.** The administrator is a JavaFX application, so the Java used to launch it must be a **JavaFX-enabled JDK**. A plain OpenJDK starts and then fails with "JavaFX runtime components are missing". Launcher does not search for or guess a JDK: it uses the connection's **Java Home** if set, otherwise `java` on `PATH`. Before any download, it runs a quick `java -version` check and, if Java can't run, stops with a clear **"Java (with JavaFX) not found"** error.
+
+### Tabs
+
+The editor has two tabs. **Settings** holds everything above; **Notes** holds the free-text notes on their own, so a long
+note doesn't stretch the settings form. A dot on the Notes tab means the connection has notes.
+
+### Icons
+
+Each connection can carry its own icon, which appears in the connection list in place of the initials avatar and on that
+connection's console window. With several administrators open at once, that is the quickest way to tell them apart.
+
+Click the swatch in the connection editor to open the picker. Choose a glyph and a colour, and Launcher composes a badge
+from them; the colour recolours whatever glyph is currently selected. You can also pick any PNG, JPEG or GIF from disk
+with **Choose image file**, or go back to the bundled default with **Use default icon**. Composed badges are saved to
+`~/.launcher/icons/{connection-id}.png` and removed when the connection is deleted.
+
+The glyph search covers the bundled [Phosphor Icons](https://phosphoricons.com/) set and works offline; Launcher ships
+the icon data rather than fetching it.
+
+> The icon is Launcher's own, not the administrator's. The administrator process keeps its standard Java icon in the
+> Dock or taskbar.
 
 ### Options
 
@@ -175,7 +197,11 @@ Launcher caches downloaded JAR files to avoid re-downloading them on every launc
 
 **When a server is upgraded**, the JNLP version changes, creating a new version subdirectory. JARs are downloaded fresh into the new directory.
 
-**Cache-collision warning.** Because the cache is keyed by engine type and version, two connections that share the same engine type and version share one cache directory. A given engine release always ships the same jars, so if the server sends jars whose hashes don't match what's already cached for that type and version, the two connections are almost certainly pointing at different engines with the same engine-type label (for example, a Mirth connection left on the default "Open Integration Engine" engine type). Rather than silently overwrite the cache and mix one engine's jars into the other's classpath, Launcher stops and shows a warning naming the engine type and version and listing the jars that differ. You can **Cancel** and fix the engine type on one of the connections, or continue anyway to overwrite the cache for this launch.
+**Extension upgrades.** Extensions are installed and upgraded on the server independently of the engine version, so an extension jar can legitimately change content without the engine version changing. Launcher simply downloads the new jar. Some extensions keep a fixed jar name across versions (`tlsmanager-client.jar`), which is why a changed jar is not on its own evidence of anything being wrong.
+
+**Cache-collision warning.** Because the cache is keyed by engine type and version, two connections that share the same engine type and version share one cache directory. A given engine release always ships the same **core** jars, so if the server sends *core* jars whose hashes don't match what's already cached for that type and version, the two connections are almost certainly pointing at different engines with the same engine-type label (for example, a Mirth connection left on the default "Open Integration Engine" engine type). Rather than silently overwrite the cache and mix one engine's jars into the other's classpath, Launcher stops and shows a warning naming the engine type and version and listing the core files that differ. You can **Cancel** and fix the engine type on one of the connections, or continue anyway to overwrite the cache for this launch.
+
+Extension jars never trigger this warning. Before 2.3.0 they did, which meant an ordinary extension upgrade could block a launch until the cache directory was deleted by hand.
 
 **"Do not cache" option** uses an isolated per-connection directory (`cache/_isolated/{connection-id}/`) that is deleted and re-downloaded in full on every launch, bypassing the shared cache. Use this during development or to resolve issues with stale caches.
 

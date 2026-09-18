@@ -56,11 +56,26 @@ The status probe accepts self-signed certificates and ignores hostname mismatche
 
 ## "The version matches but the files changed" (Cache Collision)
 
-If a launch stops with a warning that the cached jars for an engine type and version don't match what the server sent, two of your connections are almost certainly sharing one cache directory while pointing at different engines.
+If a launch stops with a warning that the cached **engine** files for an engine type and version don't match what the server sent, two of your connections are almost certainly sharing one cache directory while pointing at different engines.
 
-The JAR cache is keyed by **engine type + version**, and a given engine release always ships identical jars. The usual cause is a connection left on the default **Open Integration Engine** engine type that actually points at a different engine (for example, Mirth) at the same version number, so both connections resolve to the same `cache/{engine-type}/{version}/` directory.
+The JAR cache is keyed by **engine type + version**, and a given engine release always ships identical core jars. The usual cause is a connection left on the default **Open Integration Engine** engine type that actually points at a different engine (for example, Mirth) at the same version number, so both connections resolve to the same `cache/{engine-type}/{version}/` directory.
+
+This warning covers core engine files only. Extension jars change whenever you upgrade an extension, which is normal, and Launcher just downloads them. **Before 2.3.0** extensions were included in this check, so upgrading an extension or installing a new one could block the launch with this warning; the only way past it was deleting the cache directory. If you are seeing that on an older build, upgrade to 2.3.0.
 
 To fix it, open the connection editor and set the **Engine Type** field to a distinct value for each engine, so they no longer collide. You can also click continue to overwrite the cache for the current launch, but the two connections will keep fighting over the shared directory until their engine types differ.
+
+## Administrator starts, then throws Java errors
+
+If the administrator window appears and then fills with Java errors — typically `NoClassDefFoundError` or
+`ClassNotFoundException` — shortly after you installed or upgraded an extension on the server, you are hitting a bug
+fixed in **2.3.0**.
+
+Older builds kept the server's file list in memory for two minutes and reused it on a relaunch instead of asking the
+server again. Install an extension and relaunch inside that window and the administrator started against the previous
+list, so the new extension's classes were missing and it failed at runtime rather than at launch.
+
+From 2.3.0 every launch re-fetches the JNLP and re-verifies the cached files, so the list is never stale. On an older
+build, waiting two minutes before relaunching avoids it.
 
 ## Mirth 4.7.x: `IllegalAccessError` on `NativeDate`
 
