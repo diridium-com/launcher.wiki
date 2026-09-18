@@ -205,6 +205,16 @@ Extension jars never trigger this warning. Before 2.3.0 they did, which meant an
 
 **"Do not cache" option** uses an isolated per-connection directory (`cache/_isolated/{connection-id}/`) that is deleted and re-downloaded in full on every launch, bypassing the shared cache. Use this during development or to resolve issues with stale caches.
 
+**What deleting a connection removes.** Everything keyed to that connection, since nothing in the app can reach it once the entry is gone:
+
+| Removed | Notes |
+|---------|-------|
+| `logs/{connection-id}.log` | Its launch log |
+| `icons/{connection-id}.png` | Its saved icon, if one was composed in the picker |
+| `cache/_isolated/{connection-id}/` | Its private jar directory, only present if **Do not cache** was enabled |
+
+The **shared** `cache/{engine-type}/{version}/` directory is deliberately left alone, because other connections launch from it. If you want to reclaim that space, delete the directory yourself, and close any running administrators first: they load classes from those jars for as long as they are open.
+
 ### Migration
 
 Launcher automatically migrates data from previous versions:
