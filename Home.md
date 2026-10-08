@@ -15,6 +15,11 @@ Originally forked from [Ballista](https://github.com/kayyagari/ballista) by [Kir
 > many engines from one machine, or need a native app, but for a lot of people the web
 > administrator is the simpler answer.
 
+## Requirements
+
+- **A JavaFX-enabled JDK**, which the administrator itself needs. Launcher does not install or download Java.
+- **Windows: the Microsoft Edge WebView2 Runtime.** Windows 11 has it and most Windows 10 machines do, but Windows Server images frequently do not. The installer fetches it from Microsoft when it is absent, so installing needs internet access. See [Getting Started](Getting-Started#windows-note), or [Troubleshooting](Troubleshooting#windows-webview2-runtime-required) if the machine has no internet access.
+
 ## Pages
 
 - [Getting Started](Getting-Started) - Installation and first launch

@@ -11,6 +11,25 @@ The app is not code-signed with an Apple Developer certificate. To open it:
 xattr -cr /Applications/Launcher.app
 ```
 
+## Windows: WebView2 Runtime Required
+
+Launcher draws its window with the **Microsoft Edge WebView2 Runtime**, a separate Microsoft component rather than part of Windows. Windows 11 includes it, and most Windows 10 machines have it by way of Microsoft Edge, but Windows Server images frequently do not.
+
+When the runtime is missing, the installer downloads it from Microsoft. On a machine with no internet access that download fails and the install does not finish:
+
+- The `.exe` installer reports **"Failed to install WebView2! The app can't run without it. Try restarting the installer."** Restarting does not help, because nothing on the machine can reach Microsoft.
+- The `.msi` installer reports a generic Windows Installer error that does not mention WebView2 at all.
+
+Install the runtime by hand first:
+
+1. On a machine that does have internet access, download the **Evergreen Standalone Installer** for the target machine's architecture from https://developer.microsoft.com/microsoft-edge/webview2/
+2. Copy it to the target machine and run it.
+3. Run the Launcher installer again.
+
+Take the **Standalone Installer**, not the Bootstrapper offered on the same page. The Bootstrapper downloads the runtime when it runs, so it fails the same way.
+
+WebView2 is the only thing Launcher's installer downloads, and Launcher itself has no auto-updater.
+
 ## Java Not Found
 
 The administrator is a JavaFX application, so Launcher must start it with a **JavaFX-enabled JDK**. A plain OpenJDK will start and then fail with "JavaFX runtime components are missing".

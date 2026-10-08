@@ -2,7 +2,7 @@
 
 ## Installation
 
-1. Go to [Releases](https://github.com/pacmano1/launcher/releases) and download the installer for your platform:
+1. Go to [Releases](https://github.com/diridium-com/launcher/releases) and download the installer for your platform:
    - **macOS**: `.dmg` file (universal binary — Apple Silicon and Intel)
    - **Windows x86_64**: `.msi` or `.exe` installer
    - **Windows ARM64**: `.msi` or `.exe` installer
@@ -17,8 +17,15 @@ If macOS blocks the app because it is unsigned, either:
 - Right-click the app and choose **Open**, then click Open in the dialog
 - Or run: `xattr -cr /Applications/Launcher.app`
 
+### Windows Note
+
+Launcher draws its own window with the **Microsoft Edge WebView2 Runtime**, which is a separate Microsoft component rather than part of Windows. Windows 11 includes it, and most Windows 10 machines have it by way of Microsoft Edge, but Windows Server images frequently do not.
+
+If the runtime is already installed, the installer leaves it alone and downloads nothing. If it is missing, the installer downloads it from Microsoft, so installing needs internet access. On a machine with no internet access the install does not finish — see [Troubleshooting](Troubleshooting#windows-webview2-runtime-required) for the offline procedure.
+
 ## Prerequisites
 
+- **Windows only: the Microsoft Edge WebView2 Runtime** (see [Windows Note](#windows-note) above).
 - **A JavaFX-enabled JDK** must be installed on your machine. The administrator client is a JavaFX application, so a plain OpenJDK will start and then fail with `JavaFX runtime components are missing`.
 - Launcher does **not** guess or auto-detect a JDK. It uses the connection's **Java Home** if set, otherwise `java` on your `PATH` (for a new connection, `JAVA_HOME` is used as the default Java Home if it is set). Set **Java Home** per connection in the editor to point at a JavaFX-enabled JDK.
 - Before any download, Launcher runs a quick `java -version` check and stops with a clear **Java (with JavaFX) not found** error if it can't run.
