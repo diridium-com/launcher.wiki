@@ -13,7 +13,7 @@ At minimum you need:
 ## Quick Build
 
 ```bash
-git clone https://github.com/pacmano1/launcher.git
+git clone https://github.com/diridium-com/launcher.git
 cd launcher
 npm install
 npm run tauri build
